@@ -1,0 +1,371 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+
+:root {
+  /* Base Colors */
+  --bg-primary-color: #0c0c0c;
+  --text-primary-color: #f0eded;
+
+  /* Snake colors */
+  --snake-body: #00bcd4;
+  --snake-head: #ffd60a;
+
+  /* Food color */
+  --food-color: #ff2b63;
+
+  /* Board + Grid */
+  --board-bg: #0b1220;
+  --grid-color: rgba(0, 255, 255, 0.06);
+
+  /* Layout */
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-2xl: 40px;
+  --border-primary-color: #333333;
+  --border-radius-sm: 8px;
+}
+
+html {
+  background-color: var(--bg-primary-color);
+  color: var(--text-primary-color);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+}
+
+main,
+section {
+  width: 100%;
+  height: 100%;
+}
+
+.btn {
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: scale(1.1);
+  background-color: var(--snake-body);
+  color: var(--text-primary-color);
+}
+
+section {
+  padding: var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--space-lg);
+}
+
+section .infos {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.info {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-primary-color);
+  border-radius: var(--border-radius-sm);
+}
+
+/* ---------------- BOARD ---------------- */
+
+.board {
+  border: 1px solid var(--border-primary-color);
+  flex-grow: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  grid-template-rows: repeat(auto-fill, minmax(50px, 1fr));
+  position: relative;
+  overflow: hidden;
+  background: var(--board-bg);
+}
+
+/* Grid lines */
+.block {
+  border: 1px solid var(--grid-color);
+  transition: background-color 0.1s linear, transform 0.15s linear;
+}
+
+/* ---------------- SNAKE BODY ---------------- */
+
+.fill {
+  background: linear-gradient(135deg, #00d8ff, #00b6d0); /* cleaner gradient */
+  border-radius: 10px; /* smoother edges */
+  opacity: 0.9;
+
+  /* softer, subtle glow */
+  box-shadow: 
+    0 0 6px rgba(0, 200, 255, 0.35),
+    inset 0 0 4px rgba(255, 255, 255, 0.12);
+
+  /* smooth wiggle with smaller motion */
+  animation: wiggle 0.25s infinite alternate ease-in-out;
+
+  /* slight spacing to avoid block merging */
+  margin: 1.8px;
+}
+
+@keyframes wiggle {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(1.5px); } /* reduced from 3px → cleaner */
+}
+
+
+/* ---------------- SNAKE HEAD ---------------- */
+
+.board .head {
+  background: linear-gradient(135deg, #ffe554, #ffda2e) !important;
+  border-radius: 8px;
+
+  /* Subtle clean glow */
+  box-shadow: 0 0 12px 4px rgba(255, 230, 0, 0.5) !important;
+  filter: drop-shadow(0 0 10px rgba(255, 235, 59, 0.35)) !important;
+
+  transition: transform 0.15s linear;
+}
+
+/* ---------------- FOOD (CIRCULAR & SMALLER) ---------------- */
+
+.food {
+  width: 70%;
+  height: 70%;
+  margin: auto;
+  align-self: center;
+  justify-self: center;
+
+  background-color: var(--food-color);
+  border-radius: 50%;
+
+  box-shadow: 0 0 10px rgba(255, 43, 99, 0.5);
+}
+
+/* ---------------- MODALS ---------------- */
+
+.modal {
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  background-color: #35353587;
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal .start-game,
+.modal .game-over {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2xl);
+  gap: var(--space-lg);
+  text-align: center;
+}
+
+.modal .game-over {
+  display: none;
+}
+
+/* ---------------- GHOST TRAIL ---------------- */
+
+.ghost {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: #00eaff;
+  opacity: 0.22;
+  border-radius: 6px;
+  pointer-events: none;
+  filter: blur(3px);
+  transform: scale(1.10);
+  transition: opacity 0.5s linear;
+  z-index: 0;
+}
+
+/* ---------------- THEME SYSTEM ---------------- */
+
+.block { border-color: var(--grid-color); }
+.head { background: var(--snake-head); }
+.fill { background: var(--snake-body); }
+.food { background: var(--food-color); }
+
+/* Theme 1 – Neon */
+.theme-neon {
+  --board-bg: #0a0f1f;
+  --grid-color: rgba(0, 255, 255, 0.1);
+  --snake-head: #00eaff;
+  --snake-body: #00bcd4;
+  --food-color: #ff0066;
+}
+
+/* Theme 2 – Forest */
+.theme-forest {
+  --board-bg: #0f2b0f;
+  --grid-color: rgba(255,255,255,0.05);
+  --snake-head: #8bc34a;
+  --snake-body: #689f38;
+  --food-color: #ff5722;
+}
+
+/* Theme 3 – Glass */
+.theme-glass {
+  --board-bg: rgba(255,255,255,0.08);
+  backdrop-filter: blur(6px);
+  --grid-color: rgba(255,255,255,0.2);
+  --snake-head: white;
+  --snake-body: #dfe6e9;
+  --food-color: #81ecec;
+}
+
+/* Theme 4 – GameBoy */
+.theme-gameboy {
+  --board-bg: #9bbc0f;
+  --grid-color: rgba(0,0,0,0.15);
+  --snake-head: #0f380f;
+  --snake-body: #306230;
+  --food-color: #8bac0f;
+}
+
+
+.fill, .head {
+  transition: transform 0.12s linear;
+}
+
+
+/* Theme Button (Matching Info Boxes) */
+.theme-toggle {
+  background: #0f0f0f;   /* same black card style */
+  color: var(--text-primary-color);
+  padding: 10px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease-in-out;
+
+  /* soft card shadow like your stat boxes */
+  box-shadow: inset 0 0 5px rgba(255,255,255,0.04),
+              0 0 8px rgba(0,0,0,0.5);
+}
+
+/* Hover effect (same vibe as others) */
+.theme-toggle:hover {
+  background: #171717;
+  transform: scale(1.05);
+  border-color: rgba(0, 255, 255, 0.25);
+  box-shadow: inset 0 0 12px rgba(0,255,255,0.08),
+              0 0 12px rgba(0,255,255,0.15);
+}
+
+/* Loader Overlay */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: #050505;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  transition: opacity 0.4s ease;
+}
+
+/* Neon Spinner */
+.loader-spinner {
+  width: 55px;
+  height: 55px;
+  border: 5px solid rgba(0,255,255,0.15);
+  border-top-color: #00eaff;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite, glow 1.4s alternate infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 4px #00eaff; }
+  100% { box-shadow: 0 0 20px #00eaff; }
+}
+
+/* hide loader */
+#loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- JUICY EXPLOSION EFFECT --- */
+
+.explosion-particle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  opacity: 1;
+  pointer-events: none;
+  filter: blur(2px);
+  z-index: 10;
+  transition: transform 0.5s ease-out, opacity 0.4s ease;
+}
+
+/* shockwave ring */
+.shockwave {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 3px solid rgba(0,255,255,0.6);
+  border-radius: 50%;
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 8;
+  transform: scale(0.1);
+  animation: shockwaveAnim 0.45s ease-out forwards;
+}
+
+@keyframes shockwaveAnim {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Flash pulse */
+.flash {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0));
+  opacity: 0.9;
+  transform: scale(0.3);
+  z-index: 9;
+  animation: flashAnim 0.25s ease-out forwards;
+}
+
+@keyframes flashAnim {
+  to {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+
+
